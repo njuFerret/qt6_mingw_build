@@ -19,8 +19,11 @@ openssl_link_prefix=https://github.com/njuFerret/actions/releases
 
 # qt下载链接
 # https://download.qt.io/official_releases/qt/6.8/6.8.0/single/qt-everywhere-src-6.8.0.zip
-qt=6.8.4                    # 注意此处修改需要同时兼顾链接
-qt_link_prefix=https://download.qt.io/official_releases/qt/6.8
+qt=6.8.5                    # 注意此处修改需要同时兼顾链接
+# 6.8.x版本已经归入archive
+qt_link_prefix=https://download.qt.io/archive/qt/6.8
+# qt_link_prefix=https://download.qt.io/official_releases/qt/6.8
+
 
 # mysql 下载链接
 # https://github.com/njuFerret/test_msys2/releases/download/deps/mysql.7z
