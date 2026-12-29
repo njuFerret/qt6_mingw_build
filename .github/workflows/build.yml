@@ -431,5 +431,18 @@ jobs:
       with:
         files: "*.7z"
         tag_name: qt-v${{ needs.versions_config.outputs.qt-version }}
+        # 必须显式指定 target_commitish，否则新建 tag 会被 GitHub 创建在默认分支(main)的 HEAD 上，
+        # 而不是本次触发构建的 dev 提交，导致 release 页显示旧提交（如 "update to qt 6.8.3"）
+        target_commitish: ${{ github.sha }}
+        name: qt-v${{ needs.versions_config.outputs.qt-version }}
+        body: |
+          Qt ${{ needs.versions_config.outputs.qt-version }} (MinGW x86_64)
+
+          - Qt: ${{ needs.versions_config.outputs.qt-version }}
+          - MinGW: ${{ needs.versions_config.outputs.mingw-version }}
+          - LLVM/libclang: ${{ needs.versions_config.outputs.llvm-version }}
+          - OpenSSL: ${{ needs.versions_config.outputs.openssl-version }}
+          - Build date: ${{ needs.versions_config.outputs.build-date }}
+          - Commit: ${{ github.sha }}
 
   
