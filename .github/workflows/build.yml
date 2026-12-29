@@ -30,7 +30,7 @@ jobs:
       build-date: ${{ steps.date.outputs.build-date }}
     steps:
       - name: generate library version files
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
       - name: generate version files
         run: |
           python3 ./utils/libraries_version.py
@@ -93,7 +93,7 @@ jobs:
 
     steps:
       - name: check out 
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v7.0.1
 
       - name: Install ninja (windows)
         run: choco install ninja
@@ -396,7 +396,7 @@ jobs:
           dir 
 
       - name: upload zipped qt files
-        uses:  actions/upload-artifact@v4.4.3
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: 'ziped-qt'
           path: ./${{ needs.versions_config.outputs.qt-version }}_llvm-${{ needs.versions_config.outputs.llvm-version }}_${{ needs.versions_config.outputs.mingw-version }}.7z
@@ -413,7 +413,7 @@ jobs:
 
     steps:
     - name: Download openssl
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8.0.2
       with:          
         name: 'ziped-qt'          
         # merge-multiple: true
@@ -427,7 +427,7 @@ jobs:
 
     - name: Upload to Release
       id: upload_to_release
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@v3.1.1
       with:
         files: "*.7z"
         tag_name: qt-v${{ needs.versions_config.outputs.qt-version }}
