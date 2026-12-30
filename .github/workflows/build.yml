@@ -445,9 +445,9 @@ jobs:
           Qt ${{ needs.versions_config.outputs.qt-version }} (MinGW x86_64)
 
           - Qt: ${{ needs.versions_config.outputs.qt-version }}
-          - MinGW: ${{ needs.versions_config.outputs.mingw-version }}
-          - LLVM/libclang: ${{ needs.versions_config.outputs.llvm-version }}
-          - OpenSSL: ${{ needs.versions_config.outputs.openssl-version }}
+          - MinGW: ${{ needs.versions_config.outputs.mingw-version }} ([下载](${{ needs.versions_config.outputs.mingw-link-prefix }}/${{ needs.versions_config.outputs.mingw-version }}.7z))
+          - LLVM/libclang: ${{ needs.versions_config.outputs.llvm-version }} ([下载](${{ needs.versions_config.outputs.llvm-link-prefix }}/download/libclang-${{ needs.versions_config.outputs.llvm-version }}/libclang-${{ needs.versions_config.outputs.llvm-version }}_${{ needs.versions_config.outputs.mingw-version }}_static.7z))
+          - OpenSSL: ${{ needs.versions_config.outputs.openssl-version }} ([下载](${{ needs.versions_config.outputs.openssl-link-prefix }}/download/openssl-${{ needs.versions_config.outputs.openssl-version }}/openssl-${{ needs.versions_config.outputs.openssl-version }}_${{ needs.versions_config.outputs.mingw-version }}.7z))
           - Build date: ${{ needs.versions_config.outputs.build-date }}
           - Commit: ${{ github.sha }}
 
