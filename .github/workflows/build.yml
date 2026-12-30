@@ -132,8 +132,14 @@ jobs:
           echo ---------------------------download libclang.7z --------------------------------
           curl -L -o libclang.7z      ${{ needs.versions_config.outputs.llvm-link-prefix }}/download/libclang-%_llvm_ver%/libclang-%_llvm_ver%_%mingw%_static.7z
           echo ---------------------------download %_qt_src%.zip --------------------------------
-          :: 注意, qt源码下载的文件名多了个opensource,
-          curl -L -o %_qt_src%.zip    ${{ needs.versions_config.outputs.qt-link-prefix }}/%_qt_ver%/single/qt-everywhere-opensource-src-%_qt_ver%.zip
+          :: 注意, qt源码下载的文件名多了个opensource, 但部分版本(如 6.8.x)没有opensource后缀
+          curl -fL -o %_qt_src%.zip    ${{ needs.versions_config.outputs.qt-link-prefix }}/%_qt_ver%/single/qt-everywhere-opensource-src-%_qt_ver%.zip
+          if errorlevel 1 (
+            echo ---------------------------download opensource zip failed, try qt-everywhere-src --------------------------------
+            del /f /q %_qt_src%.zip 2>nul
+            curl -fL -o %_qt_src%.zip    ${{ needs.versions_config.outputs.qt-link-prefix }}/%_qt_ver%/single/qt-everywhere-src-%_qt_ver%.zip
+          )
+          if errorlevel 1 exit /b 1
           echo ---------------------------download openssl --------------------------------
           curl -L -o openssl.7z       ${{ needs.versions_config.outputs.openssl-link-prefix }}/download/openssl-%_openssl_ver%/openssl-%_openssl_ver%_%mingw%.7z          
           ::# curl -L -o vulkanSDK.exe  https://sdk.lunarg.com/sdk/download/1.3.296.0/windows/VulkanSDK-1.3.296.0-Installer.exe
