@@ -1,7 +1,15 @@
 {
+  // 当前使用的配置名，必须是 configs 中的某个键；切换 Qt 版本时只改这一行
   "active": "qt-6.12",
+
+  // 每套配置为一份完整的环境快照，包含全部必填字段：
+  //   qt / mingw / llvm / openssl / qt_link_prefix
+  //   llvm_link_prefix / mingw_link_prefix / openssl_link_prefix
+  //   mysql / mysql_link_prefix / vulkan / vulkan_link_prefix / install_prefix
+  // 注意：所有版本号与路径都写成字符串（带引号），避免数字被解析为数值
   "configs": {
     "qt-6.8": {
+      // Qt 6.8.x 已归档至 archive；需使用 MinGW 13.1.0_fix2 与 libclang 19.1.5
       "qt": "6.8.6",
       "mingw": "MinGW-x86_64-13.1.0-release-posix-seh-ucrt-rt_v11-rev1_fix2",
       "llvm": "19.1.5",
@@ -17,6 +25,7 @@
       "install_prefix": "D:\\Dev"
     },
     "qt-6.12": {
+      // Qt 6.12.x 位于 official_releases；需使用 MinGW 15.2.0 与 libclang 22.1.8
       "qt": "6.12.1",
       "mingw": "MinGW-x86_64-15.2.0-release-posix-seh-ucrt-rt_v13-rev1",
       "llvm": "22.1.8",
