@@ -80,6 +80,31 @@ jobs:
           echo "vulkan-link-prefix=${{ needs.versions_config.outputs.vulkan-link-prefix }}"
           echo "install-prefix=${{ needs.versions_config.outputs.install-prefix }}"
 
+      # 校验解析出的工具链下载链接是否可用，避免 Qt 与 MinGW/libclang/OpenSSL 组合不匹配
+      - name: check dependency urls
+        env:
+          MINGW_VERSION: ${{ needs.versions_config.outputs.mingw-version }}
+          MINGW_LINK_PREFIX: ${{ needs.versions_config.outputs.mingw-link-prefix }}
+          LLVM_VERSION: ${{ needs.versions_config.outputs.llvm-version }}
+          LLVM_LINK_PREFIX: ${{ needs.versions_config.outputs.llvm-link-prefix }}
+          OPENSSL_VERSION: ${{ needs.versions_config.outputs.openssl-version }}
+          OPENSSL_LINK_PREFIX: ${{ needs.versions_config.outputs.openssl-link-prefix }}
+        run: |
+          set -euo pipefail
+          urls=(
+            "${MINGW_LINK_PREFIX}/${MINGW_VERSION}.7z"
+            "${LLVM_LINK_PREFIX}/download/libclang-${LLVM_VERSION}/libclang-${LLVM_VERSION}_${MINGW_VERSION}_static.7z"
+            "${OPENSSL_LINK_PREFIX}/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}_${MINGW_VERSION}.7z"
+          )
+          for url in "${urls[@]}"; do
+            code=$(curl -sIL --retry 3 --retry-delay 2 -o /dev/null -w '%{http_code}' "$url" || true)
+            if [ "$code" != "200" ]; then
+              echo "::error::依赖下载链接不可用 (HTTP $code): $url"
+              exit 1
+            fi
+            echo "OK (HTTP 200): $url"
+          done
+
 
 
   build-qt:
