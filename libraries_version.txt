@@ -1,28 +1,13 @@
 # '#' 开头的行为注释，注意不要在版本号后加注释，会导致解析错误
 
-# 工具链版本按 Qt 次版本(major.minor)自动选择：
-# 修改下面的 qt 后，脚本会自动读取 qt_<major.minor>_* 配置，写入 versions/mingw、versions/llvm、
-# versions/openssl、versions/qt_link_prefix；新增 Qt 次版本时需补充该次版本对应的四项配置。
+# Qt 版本及配套工具链（MinGW / libclang / OpenSSL / Qt 下载前缀）统一在 qt_configs.json 中维护，
+# 通过其中的 "active" 字段切换当前使用的配置（如 "qt-6.12" 或 "qt-6.8"）。
+# 本文件仅保留不随 Qt 版本变化的全局配置。
 
 # llvm / mingw / openssl 下载前缀（不随 Qt 版本变化）
 llvm_link_prefix=https://github.com/njuFerret/actions/releases
 mingw_link_prefix=https://github.com/njuFerret/actions/releases/download/deps
 openssl_link_prefix=https://github.com/njuFerret/actions/releases
-
-# qt 版本
-qt=6.12.1
-
-# Qt 6.8.x 工具链配置（MinGW 13.1.0_fix2 + libclang 19.1.5；6.8.x 源码已归档至 archive）
-qt_6.8_mingw=MinGW-x86_64-13.1.0-release-posix-seh-ucrt-rt_v11-rev1_fix2
-qt_6.8_llvm=19.1.5
-qt_6.8_openssl=3.6.3
-qt_6.8_qt_link_prefix=https://download.qt.io/archive/qt/6.8
-
-# Qt 6.12.x 工具链配置（MinGW 15.2.0 + libclang 22.1.8）
-qt_6.12_mingw=MinGW-x86_64-15.2.0-release-posix-seh-ucrt-rt_v13-rev1
-qt_6.12_llvm=22.1.8
-qt_6.12_openssl=3.6.3
-qt_6.12_qt_link_prefix=https://download.qt.io/official_releases/qt/6.12
 
 # mysql 下载链接
 # https://github.com/njuFerret/test_msys2/releases/download/deps/mysql.7z

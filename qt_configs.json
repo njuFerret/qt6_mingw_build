@@ -1,0 +1,19 @@
+{
+  "active": "qt-6.12",
+  "configs": {
+    "qt-6.8": {
+      "qt": "6.8.6",
+      "mingw": "MinGW-x86_64-13.1.0-release-posix-seh-ucrt-rt_v11-rev1_fix2",
+      "llvm": "19.1.5",
+      "openssl": "3.6.3",
+      "qt_link_prefix": "https://download.qt.io/archive/qt/6.8"
+    },
+    "qt-6.12": {
+      "qt": "6.12.1",
+      "mingw": "MinGW-x86_64-15.2.0-release-posix-seh-ucrt-rt_v13-rev1",
+      "llvm": "22.1.8",
+      "openssl": "3.6.3",
+      "qt_link_prefix": "https://download.qt.io/official_releases/qt/6.12"
+    }
+  }
+}
