@@ -1,11 +1,11 @@
-"""解析版本配置并生成 versions/ 目录。
+"""解析 qt_configs.json 并生成 versions/ 目录。
 
-版本配置分两处：
-1. qt_configs.json：Qt 版本及配套工具链配置（qt / mingw / llvm / openssl / qt_link_prefix），
-   通过 "active" 字段选择当前使用的配置名。
-2. libraries_version.txt：不随 Qt 版本变化的全局配置（*_link_prefix / mysql / vulkan / install_prefix）。
+所有库版本与下载配置统一在 qt_configs.json 中维护：
+- "active"：选择当前使用的配置名；
+- "configs"：每个配置为一套完整的环境快照（qt / mingw / llvm / openssl / mysql / vulkan
+  及其下载前缀与 install_prefix）。
 
-脚本将最终生效的配置逐项写入 versions/<key>，workflow 侧输出名保持不变。
+脚本将 active 指向配置的各项键写入 versions/<key>，workflow 侧输出名保持不变。
 """
 import json
 import pathlib
@@ -14,18 +14,29 @@ import sys
 
 base_dir = pathlib.Path(__file__).parent
 repo_dir = base_dir.parent
-version_file = repo_dir / "libraries_version.txt"
 qt_configs_file = repo_dir / "qt_configs.json"
 version_folder = repo_dir.joinpath("versions")
 version_folder.mkdir(exist_ok=True, parents=True)
 
-# Qt 版本相关的配置字段（由 qt_configs.json 提供）
-QT_FIELDS = ("qt", "mingw", "llvm", "openssl", "qt_link_prefix")
-# 不允许再写在 libraries_version.txt 中的键
-LEGACY_KEYS = QT_FIELDS
+# 每个配置必须包含的全部字段
+REQUIRED_FIELDS = (
+    "qt",
+    "mingw",
+    "llvm",
+    "openssl",
+    "qt_link_prefix",
+    "llvm_link_prefix",
+    "mingw_link_prefix",
+    "openssl_link_prefix",
+    "mysql",
+    "mysql_link_prefix",
+    "vulkan",
+    "vulkan_link_prefix",
+    "install_prefix",
+)
 
 
-def load_qt_config():
+def load_config():
     if not qt_configs_file.exists():
         sys.exit(f"error: 缺少配置文件 {qt_configs_file.name}")
     try:
@@ -51,14 +62,14 @@ def load_qt_config():
     profile = configs[active]
     if not isinstance(profile, dict):
         sys.exit(f"error: {qt_configs_file.name} 中配置 '{active}' 必须为对象")
-    missing = [f for f in QT_FIELDS if not str(profile.get(f, "")).strip()]
+    missing = [f for f in REQUIRED_FIELDS if not str(profile.get(f, "")).strip()]
     if missing:
         sys.exit(
             f"error: {qt_configs_file.name} 中配置 '{active}' 缺少字段: {', '.join(missing)}"
         )
 
     result = {}
-    for field in QT_FIELDS:
+    for field in REQUIRED_FIELDS:
         value = str(profile[field]).strip()
         if field == "qt" and not re.match(r"^\d+\.\d+(\.\d+)?$", value):
             sys.exit(
@@ -69,40 +80,12 @@ def load_qt_config():
     return active, result
 
 
-# 1. 读取全局配置 libraries_version.txt
-config = {}
-for lineno, raw in enumerate(version_file.open("r", encoding="utf-8"), 1):
-    line = raw.strip()
-    if not line or line.startswith("#"):
-        continue
-    # 行内注释
-    line = line[: line.find("#")].strip() if "#" in line else line
-    if not line:
-        continue
-    if "=" not in line:
-        sys.exit(f"error: 第 {lineno} 行格式错误（缺少 '='）: {raw.rstrip()}")
-    key, value = (part.strip() for part in line.split("=", 1))
-    if not key or not value:
-        sys.exit(f"error: 第 {lineno} 行键或值为空: {raw.rstrip()}")
-    if key in config:
-        sys.exit(f"error: 第 {lineno} 行重复定义键 '{key}'")
-    config[key] = value
+active, config = load_config()
 
-legacy = [k for k in LEGACY_KEYS if k in config]
-if legacy:
-    sys.exit(
-        "error: libraries_version.txt 中不再支持键 " + ", ".join(legacy)
-        + f"；请移至 {qt_configs_file.name} 的 configs 中维护"
-    )
-
-# 2. 读取 Qt 配置并合并
-active, qt_profile = load_qt_config()
-config.update(qt_profile)
-
-# 3. 写出 versions/<key>
+# 写出 versions/<key>
 for key, value in config.items():
     version_folder.joinpath(key).write_text(value, encoding="utf-8")
 
 print(f"active={active}")
-for field in QT_FIELDS:
+for field in REQUIRED_FIELDS:
     print(f"{field}={config[field]}")
