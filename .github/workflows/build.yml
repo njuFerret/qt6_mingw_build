@@ -492,8 +492,9 @@ jobs:
           if errorlevel 1 exit /b 1
           copy /y "%START%\utils\vulkan.pri" "%_vulkan_out%\vulkan.pri"
           if errorlevel 1 exit /b 1
+          :: <nul set /p 读 NUL 遇 EOF 会把 errorlevel 置 1（文件已正确写入无换行内容），故改用文件存在性校验
           <nul set /p=${{ needs.versions_config.outputs.vulkan-version }}>"%_vulkan_out%\version.txt"
-          if errorlevel 1 exit /b 1
+          if not exist "%_vulkan_out%\version.txt" exit /b 1
 
       # - name: cmd debug 
       #   shell: cmd
