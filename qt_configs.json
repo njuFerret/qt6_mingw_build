@@ -1,6 +1,6 @@
 {
   // 当前使用的配置名，必须是 configs 中的某个键；切换 Qt 版本时只改这一行
-  "active": "qt-6.12",
+  "active": "qt-6.8",
 
   // 每套配置为一份完整的环境快照，包含全部必填字段：
   //   qt / mingw / llvm / openssl / qt_link_prefix
@@ -12,7 +12,7 @@
       // Qt 6.8.x 已归档至 archive；需使用 MinGW 13.1.0_fix2 与 libclang 19.1.5
       "qt": "6.8.6",
       "mingw": "MinGW-x86_64-13.1.0-release-posix-seh-ucrt-rt_v11-rev1_fix2",
-      "llvm": "19.1.5",
+      "llvm": "23.1.8",
       "openssl": "3.6.3",
       "qt_link_prefix": "https://download.qt.io/archive/qt/6.8",
       "llvm_link_prefix": "https://github.com/njuFerret/actions/releases",
