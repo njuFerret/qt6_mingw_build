@@ -9,10 +9,10 @@
   // 注意：所有版本号与路径都写成字符串（带引号），避免数字被解析为数值
   "configs": {
     "qt-6.8": {
-      // Qt 6.8.x 已归档至 archive；需使用 MinGW 13.1.0_fix2 与 libclang 19.1.5
+      // Qt 6.8.x 已归档至 archive；需使用 MinGW 13.1.0_fix2 与 libclang 21.1.8（22+ 与 Qt 6.8 的 lupdate/qdoc 不兼容）
       "qt": "6.8.6",
       "mingw": "MinGW-x86_64-13.1.0-release-posix-seh-ucrt-rt_v11-rev1_fix2",
-      "llvm": "23.1.8",
+      "llvm": "21.1.8",
       "openssl": "3.6.3",
       "qt_link_prefix": "https://download.qt.io/archive/qt/6.8",
       "llvm_link_prefix": "https://github.com/njuFerret/actions/releases",

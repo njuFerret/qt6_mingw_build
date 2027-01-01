@@ -192,11 +192,13 @@ jobs:
           mkdir %_3rdparty%
 
           echo ---------------------------download mingw --------------------------------
-          curl -L -o %mingw%.7z       ${{ needs.versions_config.outputs.mingw-link-prefix }}/%mingw%.7z          
+          curl -fL -o %mingw%.7z       ${{ needs.versions_config.outputs.mingw-link-prefix }}/%mingw%.7z
+          if errorlevel 1 exit /b 1
           :: echo ---------------------------download ninja --------------------------------
           :: curl -L -o ninja-win.zip    https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-win.zip
           echo ---------------------------download libclang.7z --------------------------------
-          curl -L -o libclang.7z      ${{ needs.versions_config.outputs.llvm-link-prefix }}/download/libclang-%_llvm_ver%/libclang-%_llvm_ver%_%mingw%_static.7z
+          curl -fL -o libclang.7z      ${{ needs.versions_config.outputs.llvm-link-prefix }}/download/libclang-%_llvm_ver%/libclang-%_llvm_ver%_%mingw%_static.7z
+          if errorlevel 1 exit /b 1
           echo ---------------------------download %_qt_src%.zip --------------------------------
           :: 注意, qt源码下载的文件名多了个opensource, 但部分版本(如 6.8.x)没有opensource后缀
           curl -fL -o %_qt_src%.zip    ${{ needs.versions_config.outputs.qt-link-prefix }}/%_qt_ver%/single/qt-everywhere-opensource-src-%_qt_ver%.zip
@@ -207,22 +209,34 @@ jobs:
           )
           if errorlevel 1 exit /b 1
           echo ---------------------------download openssl --------------------------------
-          curl -L -o openssl.7z       ${{ needs.versions_config.outputs.openssl-link-prefix }}/download/openssl-%_openssl_ver%/openssl-%_openssl_ver%_%mingw%.7z          
+          curl -fL -o openssl.7z       ${{ needs.versions_config.outputs.openssl-link-prefix }}/download/openssl-%_openssl_ver%/openssl-%_openssl_ver%_%mingw%.7z
+          if errorlevel 1 exit /b 1
           ::# curl -L -o vulkanSDK.exe  https://sdk.lunarg.com/sdk/download/1.3.296.0/windows/VulkanSDK-1.3.296.0-Installer.exe
           ::# vulkanSDK -t %_deps_%/vulkanSDK --am --al -c in
           echo ---------------------------download mysql --------------------------------
-          curl -L -o mysql.7z         ${{ needs.versions_config.outputs.mysql-link-prefix }}/mysql.7z
+          curl -fL -o mysql.7z         ${{ needs.versions_config.outputs.mysql-link-prefix }}/mysql.7z
+          if errorlevel 1 exit /b 1
           echo ---------------------------download vulkanSDK --------------------------------
-          curl -L -o vulkanSDK.7z     ${{ needs.versions_config.outputs.vulkan-link-prefix }}/vulkanSDK_1.3.296.0.7z
+          curl -fL -o vulkanSDK.7z     ${{ needs.versions_config.outputs.vulkan-link-prefix }}/vulkanSDK_1.3.296.0.7z
+          if errorlevel 1 exit /b 1
           
           ::# curl -L -o %_qt_creator_src%.zip https://download.qt.io/official_releases/qtcreator/14.0/%_qt_creator_ver%/qt-creator-opensource-src-%_qt_creator_ver%.zip
           7z x vulkanSDK.7z -o%_deps_%\
+          if errorlevel 1 exit /b 1
+          :: vulkanSDK 1.3.296.0 不带 vulkan-1.a，用 vulkan-1.lib 兜底供 cmake -DVulkan_LIBRARY 使用
+          if not exist "%VULKAN_DIR%\Lib\vulkan-1.a" copy /y "%VULKAN_DIR%\Lib\vulkan-1.lib" "%VULKAN_DIR%\Lib\vulkan-1.a"
+          if errorlevel 1 exit /b 1
           7z x mysql.7z -o%_deps_%\
+          if errorlevel 1 exit /b 1
           7z x %mingw%.7z
+          if errorlevel 1 exit /b 1
           :: 7z x ninja-win.zip -oninja
           7z x libclang.7z -o%INSTALL_BASE%\
+          if errorlevel 1 exit /b 1
           7z x openssl.7z -o%_3rdparty%\
+          if errorlevel 1 exit /b 1
           7z x %_qt_src%.zip
+          if errorlevel 1 exit /b 1
 
           ::echo ---------------------  fix openxr headers error --------------------------------
           ::curl -l -o%_qt_src%/qtquick3d/src/3rdparty/openxr/CMakeLists.txt "https://code.qt.io/cgit/qt/qtquick3d.git/plain/src/3rdparty/openxr/CMakeLists.txt?id=3ab298ebc1d751cff7f941ccecdf7f0e140a5a99"
@@ -375,6 +389,7 @@ jobs:
             -DQT_FEATURE_qtpdf_quick_build:BOOL=OFF ^
             -S%_qt_src% ^
             -B%BUILD_DIR%
+          if errorlevel 1 exit /b 1
 
           type %BUILD_DIR%\config.summary
           ::echo ------------------------------------------------------------------------------
@@ -385,9 +400,12 @@ jobs:
           echo ---------------------------build Qt %_qt_ver% --------------------------------
 
           cmake --build %BUILD_DIR% --parallel
+          if errorlevel 1 exit /b 1
           cmake --install %BUILD_DIR% --strip
+          if errorlevel 1 exit /b 1
 
           copy %BUILD_DIR%\config.summary  %QT_INSTALL_DIR%\..
+          if errorlevel 1 exit /b 1
 
       - name: build qt docs
         shell: cmd
@@ -421,18 +439,61 @@ jobs:
 
           echo ---------------------------copy  openssl (2) dlls --------------------------------
           copy %OPENSSL_DIR%\bin\libcrypto-3-x64.dll   %QT_INSTALL_DIR%\bin /y
+          if errorlevel 1 exit /b 1
           copy %OPENSSL_DIR%\bin\libssl-3-x64.dll %QT_INSTALL_DIR%\bin /y
+          if errorlevel 1 exit /b 1
           echo ---------------------------copy  libmariadb.dll --------------------------------
           copy %MYSQL_DIR%\lib\libmariadb.dll %QT_INSTALL_DIR%\bin /y
+          if errorlevel 1 exit /b 1
           echo ---------------------------copy  vulkan-1.dll --------------------------------
           copy %VULKAN_DIR%\vulkan-1.dll %QT_INSTALL_DIR%\bin /y
+          if errorlevel 1 exit /b 1
 
           echo ---------------------------build and install docs --------------------------------
-          cmake --build %BUILD_DIR% --parallel --target qch_docs 
+          cmake --build %BUILD_DIR% --parallel --target qch_docs
+          if errorlevel 1 exit /b 1
           cmake --build %BUILD_DIR% --parallel --target install_qch_docs
+          if errorlevel 1 exit /b 1
           echo ---------------------------build qtcharts plugins --------------------------------
           cd %_qt_src%\qtcharts\plugins
-          mkdir build & cd build & qmake .. & make release & make install & cd .. & rd /q /s build
+          if errorlevel 1 exit /b 1
+          mkdir build
+          cd build
+          qmake ..
+          if errorlevel 1 exit /b 1
+          make release
+          if errorlevel 1 exit /b 1
+          make install
+          if errorlevel 1 exit /b 1
+          cd ..
+          rd /q /s build
+
+          echo ---------------------------copy slim vulkanSDK to 3rdParty\vulkan --------------------------------
+          set _vulkan_out=%_3rdparty%\vulkan
+          if not exist "%_vulkan_out%\Bin" mkdir "%_vulkan_out%\Bin"
+          if not exist "%_vulkan_out%\Lib" mkdir "%_vulkan_out%\Lib"
+          copy /y "%VULKAN_DIR%\Bin\glslang.exe" "%_vulkan_out%\Bin\"
+          if errorlevel 1 exit /b 1
+          copy /y "%VULKAN_DIR%\Bin\glslangValidator.exe" "%_vulkan_out%\Bin\"
+          if errorlevel 1 exit /b 1
+          copy /y "%VULKAN_DIR%\Bin\glslc.exe" "%_vulkan_out%\Bin\"
+          if errorlevel 1 exit /b 1
+          xcopy /e /y /i "%VULKAN_DIR%\Include\glslang" "%_vulkan_out%\Include\glslang\"
+          if errorlevel 1 exit /b 1
+          xcopy /e /y /i "%VULKAN_DIR%\Include\shaderc" "%_vulkan_out%\Include\shaderc\"
+          if errorlevel 1 exit /b 1
+          xcopy /e /y /i "%VULKAN_DIR%\Include\vulkan" "%_vulkan_out%\Include\vulkan\"
+          if errorlevel 1 exit /b 1
+          copy /y "%VULKAN_DIR%\Lib\vulkan-1.a" "%_vulkan_out%\Lib\"
+          if errorlevel 1 exit /b 1
+          copy /y "%VULKAN_DIR%\Lib\vulkan-1.lib" "%_vulkan_out%\Lib\"
+          if errorlevel 1 exit /b 1
+          copy /y "%VULKAN_DIR%\vulkan-1.dll" "%_vulkan_out%\"
+          if errorlevel 1 exit /b 1
+          copy /y "%START%\utils\vulkan.pri" "%_vulkan_out%\vulkan.pri"
+          if errorlevel 1 exit /b 1
+          <nul set /p=${{ needs.versions_config.outputs.vulkan-version }}>"%_vulkan_out%\version.txt"
+          if errorlevel 1 exit /b 1
 
       # - name: cmd debug 
       #   shell: cmd
@@ -464,6 +525,7 @@ jobs:
           
           echo ---------------------------zipped qt %INSTALL_BASE%\Qt\%_qt_ver% --------------------------------
           7z a -t7z -mx=9 -m0=LZMA2 -md=256m -mfb=64 -ms=4g -mmt=on %_qt_ver%_llvm-%_llvm_ver%_%mingw%.7z %INSTALL_BASE%\Qt\%_qt_ver%
+          if errorlevel 1 exit /b 1
     
           dir 
 
